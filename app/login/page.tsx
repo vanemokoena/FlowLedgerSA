@@ -21,12 +21,17 @@ async function register(f: FormData) {
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const fields = (<><input name="email" type="email" placeholder="Email" required /><input name="password" type="password" placeholder="Password" required /></>);
-  return (<>
+  return (<div className="grid items-center gap-8 lg:grid-cols-2">
+    <section className="rounded-2xl bg-teal-700 p-8 text-white"><h1>Know who owes you, and when it's coming in</h1>
+      <p className="mt-2 text-teal-50">Invoices, reminders and cash flow for South African small businesses.</p>
+      <img src="/hero.svg" alt="" className="mt-6 w-full max-w-md" /></section>
+    <div className="space-y-4">
     {error && <p className="text-red-700">{error}</p>}
-    <div className="grid max-w-2xl gap-4 md:grid-cols-2">
+    <div className="grid max-w-md gap-4">
       <form action={login} className="panel space-y-2"><h2 className="font-semibold">Log in</h2>{fields}<button>Log in</button></form>
       <form action={register} className="panel space-y-2"><h2 className="font-semibold">Register your business</h2>
         <input name="name" placeholder="Business name" required />{fields}<button>Register</button></form>
     </div>
-  </>);
+    </div>
+  </div>);
 }
