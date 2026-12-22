@@ -20,13 +20,15 @@ export default async function Dashboard() {
   const [a] = await sql`select coalesce(round(100 * sum(amount) filter (where paid_on is not null) / nullif(sum(amount),0)),0) as collected,
     coalesce(avg(amount),0) as average from invoices where business_id = ${id}`;
   const stats = [["Money in minus out, 30 days", rand(Number(s.received) - Number(e.spent))], ["Invoiced value collected", `${a.collected}%`], ["Average invoice", rand(a.average)]];
+  const [biz] = await sql`select name from businesses where id = ${id}`;
   const max = Math.max(1, ...months.flatMap(m => [Number(m.inv), Number(m.exp)]));
   const cards = [["Owed to you", s.owed, Banknote, "bg-teal-100 text-teal-800"], ["Overdue", s.overdue, AlertTriangle, "bg-red-100 text-red-700"],
     ["Received, last 30 days", s.received, ArrowDownLeft, "bg-green-100 text-green-700"], ["Spent, last 30 days", e.spent, ArrowUpRight, "bg-amber-100 text-amber-700"],
     ["Due in next 30 days", s.expected, CalendarClock, "bg-sky-100 text-sky-700"]] as const;
   return (<>
     <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-900 p-6 text-white">
-      <div className="space-y-3"><h1>Cash flow</h1><p className="text-sm text-slate-300">Here is how your money is moving.</p>
+      <div className="space-y-3"><h1>Welcome to {biz.name} dashboard</h1><p className="text-sm text-slate-300">Here is how your money is moving.</p>
+        <div className="flex flex-wrap gap-3">{[["Owed to you", s.owed], ["Overdue", s.overdue], ["Received, 30 days", s.received]].map(([l, v]) => <div key={l} className="rounded-xl bg-white/10 px-4 py-2"><p className="text-xs text-slate-300">{l}</p><p className="font-bold">{rand(v)}</p></div>)}</div>
         <Link href="/invoices" className="inline-flex items-center gap-2 rounded-lg bg-teal-300 px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-teal-200"><Plus size={16} />New invoice</Link></div>
       <img src="/hero.svg" alt="" className="hidden w-56 sm:block" /></header>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">

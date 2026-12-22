@@ -34,11 +34,14 @@ export default async function Page() {
     from invoices i join customers c on c.id = i.customer_id join businesses b on b.id = i.business_id
     where i.business_id = ${id} order by i.paid_on is not null, i.due`;
   return (<>
-    <Banner icon={FileText} title="Invoices" text="Bill customers and follow up on payments." />
+    <Banner icon={FileText} title="Invoices" text="Bill customers and follow up on payments." stats={[["Invoices", rows.length],
+      ["Unpaid", rand(rows.filter(r => !r.paid).reduce((t, r) => t + Number(r.amount), 0))],
+      ["Overdue", rand(rows.filter(r => !r.paid && r.late).reduce((t, r) => t + Number(r.amount), 0))]]} />
     <form action={create} className="panel grid gap-2 md:grid-cols-3">
       <select name="customer" required>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       <input name="description" placeholder="What is it for?" required />
       <Amounts canVat={!!biz.vat_no} />
+      <label className="text-sm">Due date<input name="due" type="date" required /></label>
       <button><Plus size={16} />Create invoice</button>
     </form>
     <Table title="Invoices" avatar head={["Customer", "Invoice", "Amount", "Due", "Status"]} rows={rows.map(r => {

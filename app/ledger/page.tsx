@@ -16,8 +16,8 @@ export default async function Ledger() {
   const cents = (k: "debit" | "credit") => rows.reduce((t, r) => t + Math.round(Number(r[k]) * 100), 0);
   const debit = cents("debit"), credit = cents("credit");
   return (<>
-    <Banner icon={BookOpen} title="General ledger" text="Every debit and credit in one place." />
-    <p className="panel text-sm">Debits {rand(debit / 100)} · Credits {rand(credit / 100)} · <strong>{debit === credit ? "Balanced ✓" : "Out of balance"}</strong></p>
+    <Banner icon={BookOpen} title="General ledger" text="Every debit and credit in one place." stats={[["Debits", rand(debit / 100)], ["Credits", rand(credit / 100)], ["Status", debit === credit ? "Balanced ✓" : "Out of balance"]]} />
+    
     <Table title="General ledger" head={["Date", "Ref", "Account", "Debit", "Credit"]} rows={rows.map((r, i) => ({ id: String(i), cells: [r.day, r.ref, r.account, Number(r.debit) ? rand(r.debit) : "", Number(r.credit) ? rand(r.credit) : ""] }))} />
   </>);
 }
