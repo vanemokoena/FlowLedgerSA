@@ -1,3 +1,6 @@
+import { BookOpen } from "lucide-react";
+import Banner from "../ui/banner";
+import Table from "../ui/table";
 import { sql, rand } from "@/lib/db";
 import { businessId } from "@/lib/auth";
 export default async function Ledger() {
@@ -13,9 +16,8 @@ export default async function Ledger() {
   const cents = (k: "debit" | "credit") => rows.reduce((t, r) => t + Math.round(Number(r[k]) * 100), 0);
   const debit = cents("debit"), credit = cents("credit");
   return (<>
-    <h1>General ledger</h1>
+    <Banner icon={BookOpen} title="General ledger" text="Every debit and credit in one place." />
     <p className="panel text-sm">Debits {rand(debit / 100)} · Credits {rand(credit / 100)} · <strong>{debit === credit ? "Balanced ✓" : "Out of balance"}</strong></p>
-    <div className="panel overflow-x-auto"><table><thead><tr><th>Date</th><th>Ref</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
-      <tbody>{rows.map((r, i) => <tr key={i}><td>{r.day}</td><td>{r.ref}</td><td>{r.account}</td><td>{Number(r.debit) ? rand(r.debit) : ""}</td><td>{Number(r.credit) ? rand(r.credit) : ""}</td></tr>)}</tbody></table></div>
+    <Table title="General ledger" head={["Date", "Ref", "Account", "Debit", "Credit"]} rows={rows.map((r, i) => ({ id: String(i), cells: [r.day, r.ref, r.account, Number(r.debit) ? rand(r.debit) : "", Number(r.credit) ? rand(r.credit) : ""] }))} />
   </>);
 }

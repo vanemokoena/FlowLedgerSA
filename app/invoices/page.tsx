@@ -1,3 +1,6 @@
+import { FileText } from "lucide-react";
+import Banner from "../ui/banner";
+import Table from "../ui/table";
 import Amounts from "./amounts";
 import { revalidatePath } from "next/cache";
 import { sql, rand } from "@/lib/db";
@@ -13,12 +16,6 @@ async function create(f: FormData) {
   await sql`insert into invoices (business_id, customer_id, description, qty, amount, vat, due)
     select ${id}, id, ${String(f.get("description"))}, ${qty}, ${net + vat}, ${vat}, ${String(f.get("due"))}
     from customers where id = ${Number(f.get("customer"))} and business_id = ${id}`;
-  revalidatePath("/invoices");
-}
-async function saveBusiness(f: FormData) {
-  "use server";
-  const id = await businessId();
-  await sql`update businesses set address = ${String(f.get("address")).trim()}, vat_no = ${String(f.get("vat_no")).trim()} where id = ${id}`;
   revalidatePath("/invoices");
 }
 async function markPaid(f: FormData) {
@@ -37,32 +34,19 @@ export default async function Page() {
     from invoices i join customers c on c.id = i.customer_id join businesses b on b.id = i.business_id
     where i.business_id = ${id} order by i.paid_on is not null, i.due`;
   return (<>
-    <h1 className="text-2xl font-semibold">Invoices</h1>
-    <details className="panel"><summary className="cursor-pointer font-semibold">Business details shown on invoices</summary>
-      <form action={saveBusiness} className="mt-3 grid gap-2 md:grid-cols-3">
-        <input name="address" placeholder="Business address" defaultValue={biz.address ?? ""} />
-        <input name="vat_no" placeholder="VAT number (only if registered)" defaultValue={biz.vat_no ?? ""} />
-        <button>Save details</button></form></details>
+    <Banner icon={FileText} title="Invoices" text="Bill customers and follow up on payments." />
     <form action={create} className="panel grid gap-2 md:grid-cols-3">
       <select name="customer" required>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       <input name="description" placeholder="What is it for?" required />
       <Amounts canVat={!!biz.vat_no} />
       <button><Plus size={16} />Create invoice</button>
     </form>
-    <div className="panel overflow-x-auto"><table>
-      <thead><tr><th>No.</th><th>Customer</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
-      <tbody>{rows.map(r => {
-        const status = r.paid ? "Paid" : r.late ? "Overdue" : "Unpaid";
-        const msg = `Hi ${r.name}, a reminder that invoice INV-${r.id} from ${r.business} for ${rand(r.amount)} ${r.late ? "was" : "is"} due on ${r.due}. Thank you.`;
-        const wa = `https://wa.me/${r.phone.replace(/\D/g, "").replace(/^0/, "27")}?text=${encodeURIComponent(msg)}`;
-        return (<tr key={r.id}><td>INV-{r.id}</td><td>{r.name}</td><td>{rand(r.amount)}</td><td>{r.due}</td>
-          <td><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.paid ? "bg-green-100 text-green-800" : r.late ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{status}</span></td>
-          <td className="flex items-center gap-2">
-            <Pdf r={r as React.ComponentProps<typeof Pdf>["r"]} />
-            {!r.paid && <><a className="ghost" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={16} />WhatsApp</a>
-              <form action={markPaid}><input type="hidden" name="invoice" value={r.id} /><button><Check size={16} />Mark paid</button></form></>}
-          </td></tr>);
-      })}</tbody>
-    </table></div>
+    <Table title="Invoices" avatar head={["Customer", "Invoice", "Amount", "Due", "Status"]} rows={rows.map(r => {
+      const msg = `Hi ${r.name}, a reminder that invoice INV-${r.id} from ${r.business} for ${rand(r.amount)} ${r.late ? "was" : "is"} due on ${r.due}. Thank you.`;
+      return { id: String(r.id), cells: [r.name, `INV-${r.id}`, rand(r.amount), r.due, r.paid ? "Paid" : r.late ? "Overdue" : "Unpaid"],
+        action: (<><Pdf r={r as React.ComponentProps<typeof Pdf>["r"]} />
+          {!r.paid && <><a className="ghost" target="_blank" rel="noreferrer" href={`https://wa.me/${r.phone.replace(/\D/g, "").replace(/^0/, "27")}?text=${encodeURIComponent(msg)}`}><MessageCircle size={16} />WhatsApp</a>
+            <form action={markPaid}><input type="hidden" name="invoice" value={r.id} /><button><Check size={16} />Mark paid</button></form></>}</>) };
+    })} />
   </>);
 }

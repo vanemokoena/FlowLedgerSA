@@ -14,4 +14,8 @@ export async function businessId(): Promise<number> {
   const token = (await cookies()).get("session")?.value;
   try { return (await jwtVerify(token!, key())).payload.id as number; } catch { redirect("/login"); }
 }
+export async function currentId(): Promise<number | null> {
+  const token = (await cookies()).get("session")?.value;
+  try { return (await jwtVerify(token!, key())).payload.id as number; } catch { return null; }
+}
 export async function signOut() { (await cookies()).delete("session"); }
