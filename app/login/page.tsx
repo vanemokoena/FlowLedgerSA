@@ -1,3 +1,4 @@
+import Password from "./password";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -20,7 +21,7 @@ async function register(f: FormData) {
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const fields = (<><input name="email" type="email" placeholder="Email" required /><input name="password" type="password" placeholder="Password" required /></>);
+  const fields = (<><input name="email" type="email" placeholder="Email" required /><Password /></>);
   return (<div className="grid items-center gap-8 lg:grid-cols-2">
     <section className="rounded-2xl bg-teal-700 p-8 text-white"><h1>Know who owes you, and when it's coming in</h1>
       <p className="mt-2 text-teal-50">Invoices, reminders and cash flow for South African small businesses.</p>

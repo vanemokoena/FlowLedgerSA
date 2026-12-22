@@ -1,3 +1,4 @@
+import Amounts from "./amounts";
 import { revalidatePath } from "next/cache";
 import { sql, rand } from "@/lib/db";
 import { businessId } from "@/lib/auth";
@@ -45,10 +46,7 @@ export default async function Page() {
     <form action={create} className="panel grid gap-2 md:grid-cols-3">
       <select name="customer" required>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       <input name="description" placeholder="What is it for?" required />
-      <input name="qty" type="number" step="0.01" min="0.01" defaultValue="1" aria-label="Quantity" required />
-      <input name="price" type="number" step="0.01" min="0.01" placeholder="Unit price excl. VAT (R)" required />
-      <input name="due" type="date" aria-label="Due date" required />
-      {biz.vat_no && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="vat" defaultChecked className="!w-4" />Add 15% VAT</label>}
+      <Amounts canVat={!!biz.vat_no} />
       <button><Plus size={16} />Create invoice</button>
     </form>
     <div className="panel overflow-x-auto"><table>
