@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { Building2 } from "lucide-react";
 import { sql, rand } from "@/lib/db";
@@ -9,6 +10,7 @@ async function save(f: FormData) {
   if (!v("name")) return;
   await sql`update businesses set name = ${v("name")}, address = ${v("address")}, vat_no = ${v("vat_no")} where id = ${id}`;
   revalidatePath("/", "layout");
+  redirect("/profile?ok=profile");
 }
 export default async function Page() {
   const id = await businessId();

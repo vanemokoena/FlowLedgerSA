@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { FileText } from "lucide-react";
 import Banner from "../ui/banner";
 import Table from "../ui/table";
@@ -17,12 +18,14 @@ async function create(f: FormData) {
     select ${id}, id, ${String(f.get("description"))}, ${qty}, ${net + vat}, ${vat}, ${String(f.get("due"))}
     from customers where id = ${Number(f.get("customer"))} and business_id = ${id}`;
   revalidatePath("/invoices");
+  redirect("/invoices?ok=invoice");
 }
 async function markPaid(f: FormData) {
   "use server";
   const id = await businessId();
   await sql`update invoices set paid_on = current_date where id = ${Number(f.get("invoice"))} and business_id = ${id}`;
   revalidatePath("/invoices");
+  redirect("/invoices?ok=paid");
 }
 export default async function Page() {
   const id = await businessId();

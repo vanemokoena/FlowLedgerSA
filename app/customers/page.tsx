@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { Users, Plus, MessageCircle } from "lucide-react";
 import { sql, rand } from "@/lib/db";
@@ -9,6 +10,7 @@ async function add(f: FormData) {
   const id = await businessId(), v = (k: string) => String(f.get(k)).trim();
   await sql`insert into customers (business_id, name, phone, address, vat_no) values (${id}, ${v("name")}, ${v("phone")}, ${v("address")}, ${v("vat_no")})`;
   revalidatePath("/customers");
+  redirect("/customers?ok=customer");
 }
 export default async function Page() {
   const id = await businessId();

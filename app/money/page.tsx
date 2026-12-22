@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Wallet } from "lucide-react";
 import Banner from "../ui/banner";
 import Table from "../ui/table";
@@ -10,6 +11,7 @@ async function add(f: FormData) {
   const id = await businessId();
   await sql`insert into expenses (business_id, description, amount) values (${id}, ${String(f.get("description"))}, ${Number(f.get("amount"))})`;
   revalidatePath("/money");
+  redirect("/money?ok=expense");
 }
 export default async function Page() {
   const id = await businessId();
